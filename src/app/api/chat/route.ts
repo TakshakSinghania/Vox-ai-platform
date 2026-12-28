@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import { createRateLimiter, getVisitorIp } from "@/lib/rate-limit";
+
+// 20 messages a minute per visitor
+const checkRateLimit = createRateLimiter(20, 60_000);
 
 export async function POST(request: Request) {
   try {
@@ -16,6 +20,17 @@ export async function POST(request: Request) {
           code: "missing_api_key",
         },
         { status: 400 }
+      );
+    }
+
+    const retryAfter = checkRateLimit(getVisitorIp(request));
+    if (retryAfter > 0) {
+      return NextResponse.json(
+        {
+          error: `Too many messages. Please try again in ${retryAfter} seconds.`,
+          code: "rate_limited",
+        },
+        { status: 429, headers: { "Retry-After": String(retryAfter) } }
       );
     }
 
