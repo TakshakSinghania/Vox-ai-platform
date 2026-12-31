@@ -250,7 +250,7 @@ Security was designed from day one with a strict zero-trust boundary between the
 2. **Server-Side API Proxies**: All voice session requests, chat completions, and image generations flow through Next.js Route Handlers (`src/app/api/...`), appending the Bearer token in isolated Node.js runtime memory.
 3. **Short-Lived WebRTC Tokens**: The `/api/voice/session` route returns only temporary LiveKit room connection tokens created specifically for that session.
 4. **Git Hygiene**: Comprehensive `.gitignore` rules prevent `.env`, `.env.local`, and build artifacts from ever being tracked in version control.
-5. **Chat Rate Limit**: `/api/chat` accepts 20 messages a minute per visitor IP and answers `429` with a `Retry-After` header above that. Counts are kept in the memory of each server instance.
+5. **Rate Limits**: Per visitor IP, `/api/chat` accepts 20 messages a minute and `/api/image/generate` accepts 5 images a minute. Both answer `429` with a `Retry-After` header above that. Counts are kept in the memory of each server instance.
 
 ---
 
