@@ -6,6 +6,10 @@ import {
   SUPPORTED_VOICES,
   SUPPORTED_LANGUAGES,
 } from "@/lib/constants";
+import { createRateLimiter, getVisitorIp } from "@/lib/rate-limit";
+
+// 5 voice sessions a minute per visitor
+const checkRateLimit = createRateLimiter(5, 60_000);
 
 export async function POST(request: Request) {
   try {
@@ -22,6 +26,17 @@ export async function POST(request: Request) {
           code: "missing_api_key",
         },
         { status: 500 }
+      );
+    }
+
+    const retryAfter = checkRateLimit(getVisitorIp(request));
+    if (retryAfter > 0) {
+      return NextResponse.json(
+        {
+          error: `Too many voice sessions. Please try again in ${retryAfter} seconds.`,
+          code: "rate_limited",
+        },
+        { status: 429, headers: { "Retry-After": String(retryAfter) } }
       );
     }
 
